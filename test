@@ -1,22 +1,12 @@
-We have obtained the original ESet API request and identified additional role-level filtering requirements.
-- Change the ESet LEFT JOIN to an INNER JOIN.
-- Ensure ESet.CCC_UID_Application = app.UID_Application.
-- Exclude roles where ESet.CCC_StatusIndicator is 'decom' or 'TOBEDELETED'.
-- Preserve all existing entitlement-level filtering and deduplication.
-- Additionally expose the following ESet properties:
-  - UID_PersonResponsible AS UIDRoleOwner
-  - Description AS RoleDescription
-  - IsForITShop AS RoleIsForITShop
-  - CCC_StatusIndicator AS RoleStatus
-  - DisplayName AS RoleDisplayName
-- Verify these physical column names against the database schema.
-- Provide separate diagnostic queries for CI7693013 showing:
-  1. Total eligible roles before entitlement filtering (expected approximately 10,004).
-  2. Roles with no entitlement assignments.
-  3. Roles with assignments but no eligible entitlements.
-  4. Distinct roles with eligible entitlements.
-  5. Total eligible assignments after deduplication.
-  6. Assignments excluded because the role belongs to another application.
-The previous count of 6,147 is no longer a mandatory expected result because we are introducing additional role-level filtering. Explain any differences.
+The 13-column validation passed successfully with 6,147 identical assignment IDs. We have now received the original ESet API request from the consumer.
 
-Do not create or modify any database objects yet.
+Update the extended definition with the following changes:
+- Replace the ESet LEFT JOIN with an INNER JOIN.
+- Require eset.CCC_UID_Application = app.UID_Application.
+- Exclude eset.CCC_StatusIndicator values 'decom' and 'TOBEDELETED'.
+- Add UID_PersonResponsible, Description, IsForITShop, CCC_StatusIndicator and DisplayName from ESet, prefixed with Role where appropriate.
+- Preserve all existing 13 columns and existing entitlement filtering and deduplication logic.
+- Provide a diagnostic comparison showing how many assignments are excluded by each new role-level filter.
+- Also count the total eligible ESet records independently of entitlement assignments. The existing API returns 10,004 roles for CI7693013.
+- Do not enforce the previous 6,147 count as a validation requirement.
+- Do not create any database objects yet.
