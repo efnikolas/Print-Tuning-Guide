@@ -1,12 +1,1 @@
-Rename all output columns using the convention SourceTable_OriginalColumnName to make the view self-documenting.
-- Use Assignment_ for ESetHasEntitlement.
-- Use ESet_ for ESet.
-- Use Application_ for Application.
-- Use Entitlement_ for shared properties across the six entitlement tables.
-- Use Entitlement_TableName to identify the actual source entitlement table.
-- Use ADSGroup_ and LDAPGroup_ for properties exclusive to those tables.
-- Group columns by source table in the SELECT statement.
-- Add SQL comments separating each source table section and documenting the business filtering and deduplication rules.
-- Preserve all 18 properties, existing logic and data types.
-- Keep the assignment UID as the first column.
-- Update the validation scripts accordingly.
+One Identity Schema Extension enforces a maximum column name length of 30 characters. Update all 18 output aliases using the following prefixes: Asgn_, App_, Ent_, ESet_, ADS_, LDAP_. Keep UID_ESetHasEntitlement unchanged as the first column without an additional prefix. Verify programmatically that every resulting column name is 30 characters or fewer. Preserve all business logic and update the validation scripts accordingly.
