@@ -1,12 +1,12 @@
-The 13-column validation passed successfully with 6,147 identical assignment IDs. We have now received the original ESet API request from the consumer.
-
-Update the extended definition with the following changes:
-- Replace the ESet LEFT JOIN with an INNER JOIN.
-- Require eset.CCC_UID_Application = app.UID_Application.
-- Exclude eset.CCC_StatusIndicator values 'decom' and 'TOBEDELETED'.
-- Add UID_PersonResponsible, Description, IsForITShop, CCC_StatusIndicator and DisplayName from ESet, prefixed with Role where appropriate.
-- Preserve all existing 13 columns and existing entitlement filtering and deduplication logic.
-- Provide a diagnostic comparison showing how many assignments are excluded by each new role-level filter.
-- Also count the total eligible ESet records independently of entitlement assignments. The existing API returns 10,004 roles for CI7693013.
-- Do not enforce the previous 6,147 count as a validation requirement.
-- Do not create any database objects yet.
+Rename all output columns using the convention SourceTable_OriginalColumnName to make the view self-documenting.
+- Use Assignment_ for ESetHasEntitlement.
+- Use ESet_ for ESet.
+- Use Application_ for Application.
+- Use Entitlement_ for shared properties across the six entitlement tables.
+- Use Entitlement_TableName to identify the actual source entitlement table.
+- Use ADSGroup_ and LDAPGroup_ for properties exclusive to those tables.
+- Group columns by source table in the SELECT statement.
+- Add SQL comments separating each source table section and documenting the business filtering and deduplication rules.
+- Preserve all 18 properties, existing logic and data types.
+- Keep the assignment UID as the first column.
+- Update the validation scripts accordingly.
