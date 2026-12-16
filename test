@@ -1,0 +1,15 @@
+Update the existing SQL view definition with the following requirements:
+- Keep the existing UNION ALL architecture and all six entitlement types.
+- Keep UID_ESetHasEntitlement as UIDRoleEntitlement. This has been verified against UAT.
+- Change the Application LEFT JOIN to INNER JOIN.
+- Exclude applications where AppStatusIndicator = 'decom'.
+- Include only applications where CCC_IsMainApplication = 1.
+- Exclude entitlements where CCC_StatusIndicator is 'decom' or 'TOBEDELETED'.
+- For LDAPGroup, include only StructuralObjectClass = 'AUTHORISATIONFUNCTION'.
+- Suppress ADSGroup using NOT EXISTS only when its CCC_ObjectKeyLinkedTo matches an eligible UNSGroupB assigned to the same UID_ESet and the same CCC_UID_Application.
+- Perform deduplication inside SQL before pagination.
+- Return only UIDRoleEntitlement, UIDRole, ObjectKeyEntitlement and CI.
+- Do not hardcode any CI or role UID in the view.
+- Do not introduce XOrigin or XIsInEffect filters without confirmation.
+- Provide a separate SELECT for testing with CI = 'CI4734594' and UIDRole = '236e11ea-904f-4550-a568-2dde08f05590'.
+- Do not create or modify any database objects yet.
