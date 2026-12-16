@@ -1,28 +1,22 @@
-Extend the existing SQL view definition to expose all 13 properties listed below, allowing API consumers to select whichever properties they need.
-Output column	Source
-UIDRoleEntitlement	assignment.UID_ESetHasEntitlement
-UIDRole	assignment.UID_ESet
-ObjectKeyEntitlement	assignment.Entitlement
-CI	app.CCC_CMDBID
-UIDApplication	app.UID_Application
-EntitlementType	Source table name as a literal
-EntitlementDisplayName	DisplayName or GroupName for GAPGroup
-EntitlementDescription	Description
-RoleName	ESet.Ident_ESet
-EntitlementStatus	CCC_StatusIndicator
-LinkedUNSObjectKey	ADSGroup.CCC_ObjectKeyLinkedTo
-StructuralObjectClass	LDAPGroup.StructuralObjectClass
-IsMainApplication	app.CCC_IsMainApplication
+We have obtained the original ESet API request and identified additional role-level filtering requirements.
+- Change the ESet LEFT JOIN to an INNER JOIN.
+- Ensure ESet.CCC_UID_Application = app.UID_Application.
+- Exclude roles where ESet.CCC_StatusIndicator is 'decom' or 'TOBEDELETED'.
+- Preserve all existing entitlement-level filtering and deduplication.
+- Additionally expose the following ESet properties:
+  - UID_PersonResponsible AS UIDRoleOwner
+  - Description AS RoleDescription
+  - IsForITShop AS RoleIsForITShop
+  - CCC_StatusIndicator AS RoleStatus
+  - DisplayName AS RoleDisplayName
+- Verify these physical column names against the database schema.
+- Provide separate diagnostic queries for CI7693013 showing:
+  1. Total eligible roles before entitlement filtering (expected approximately 10,004).
+  2. Roles with no entitlement assignments.
+  3. Roles with assignments but no eligible entitlements.
+  4. Distinct roles with eligible entitlements.
+  5. Total eligible assignments after deduplication.
+  6. Assignments excluded because the role belongs to another application.
+The previous count of 6,147 is no longer a mandatory expected result because we are introducing additional role-level filtering. Explain any differences.
 
-
-Additional requirements:
-- Add a LEFT JOIN to ESet using UID_ESet to retrieve RoleName.
-- Preserve all existing six UNION ALL branches.
-- Use consistent SQL data types across UNION ALL branches and typed NULLs for non-applicable properties.
-- Verify column names and data types against the available database schema.
-- Keep UIDRoleEntitlement as the first column and unique identifier.
-- Preserve all existing business filters and ADS/UNS deduplication logic exactly as implemented.
-- Do not introduce additional filtering, DISTINCT or aggregation.
-- Do not hardcode CI, role UID or ORDER BY in the view definition.
-- Ensure the definition is compatible with One Identity Manager Schema Extension read-only views.
-- Provide a separate validation query for CI7693013. Verify that the extended query returns the same 6,147 assignments and identical assignment IDs as the previous query, assuming unchanged UAT data.
+Do not create or modify any database objects yet.
